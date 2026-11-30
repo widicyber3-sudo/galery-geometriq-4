@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MPI Geometriq - Galeri Bangun Datar Interaktif</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Fredoka & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tone.js untuk Efek Suara Sintetis Tanpa File Eksternal -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at top left, #0f172a, #1e1b4b, #090d16);
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Animasi Latar Belakang Partikel Melayang */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(8deg); }
+        }
+        .animate-float-slow {
+            animation: floatSlow 6s ease-in-out infinite;
+        }
+
+        /* Glassmorphism Card */
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            background: rgba(255, 255, 255, 0.09);
+            border-color: rgba(56, 189, 248, 0.5);
+            box-shadow: 0 15px 30px -10px rgba(56, 189, 248, 0.3);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative selection:bg-sky-500 selection:text-white">
+
+    <!-- Elemen Dekorasi Latar Belakang Geometri -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0 opacity-20">
+        <i class="fa-regular fa-square text-sky-400 text-6xl absolute top-16 left-10 animate-float-slow"></i>
+        <i class="fa-regular fa-circle text-emerald-400 text-7xl absolute bottom-24 right-12 animate-float-slow" style="animation-delay: 1.5s;"></i>
+        <i class="fa-solid fa-play text-amber-400 text-5xl absolute top-1/3 right-1/4 -rotate-90 animate-float-slow" style="animation-delay: 2.5s;"></i>
+        <i class="fa-solid fa-diamond text-purple-400 text-6xl absolute bottom-1/3 left-1/5 animate-float-slow" style="animation-delay: 3.2s;"></i>
+    </div>
+
+    <!-- HEADER / NAVBAR -->
+    <header class="relative z-10 border-b border-white/10 bg-slate-900/70 backdrop-blur-md sticky top-0">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+            <!-- Brand / Logo -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="showDashboard()">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/30 text-white text-2xl">
+                    <i class="fa-solid fa-shapes"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-xl sm:text-2xl font-bold tracking-wide bg-clip-text text-transparent bg-gradient-to-r from-sky-300 via-cyan-200 to-indigo-300">
+                            MPI GEOMETRIQ
+                        </h1>
+                        <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30">
+                            Edisi Visual 2D
+                        </span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400">Eksplorasi Bangun Datar Interaktif & Animasi</p>
+                </div>
+            </div>
+
+            <!-- Kontrol Navigasi & Suara -->
+            <div class="flex flex-wrap items-center gap-3">
+                <!-- Identitas Sekolah & Kombel di Pojok Kanan Atas -->
+                <div class="hidden md:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500/15 via-sky-500/15 to-indigo-500/15 border border-amber-400/30 shadow-inner">
+                    <i class="fa-solid fa-school text-amber-400 text-sm"></i>
+                    <span class="text-xs font-bold tracking-wide bg-clip-text text-transparent bg-gradient-to-r from-amber-200 via-sky-200 to-emerald-200">
+                        SDN LEMBUNG TIMUR, Kombel Cahaya Delima, 2026
+                    </span>
+                </div>
+
+                <button id="btn-home" onclick="showDashboard()" class="hidden px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-sm border border-white/10 transition flex items-center gap-2 shadow-md">
+                    <i class="fa-solid fa-grid-2 text-sky-400"></i>
+                    <span>Beranda Menu</span>
+                </button>
+
+                <!-- Tombol Efek Suara ON/OFF -->
+                <button id="btn-sound" onclick="toggleSound()" class="px-4 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 font-semibold text-sm transition flex items-center gap-2 shadow-lg shadow-emerald-900/20">
+                    <i id="sound-icon" class="fa-solid fa-volume-high"></i>
+                    <span id="sound-text">Suara: ON</span>
+                </button>
+            </div>
+        </div>
+        <!-- Tampilan Mobile untuk Identitas Sekolah -->
+        <div class="md:hidden px-4 pb-2.5 text-center">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-400/25 text-[11px] font-bold text-amber-200">
+                <i class="fa-solid fa-school text-amber-400"></i> SDN LEMBUNG TIMUR, Kombel Cahaya Delima, 2026
+            </span>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="relative z-10 flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- ================= VIEW 1: DASHBOARD / BERANDA ================= -->
+        <section id="dashboard-view" class="space-y-8 transition-all duration-300">
+            
+            <!-- Hero & Kutipan Bijak Matematika -->
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+                <div class="absolute -right-10 -top-10 w-48 h-48 bg-sky-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -left-10 -bottom-10 w-48 h-48 bg-purple-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                
+                <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+                    <div class="space-y-2 max-w-2xl">
+                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 text-xs font-semibold">
+                            <i class="fa-solid fa-sparkles"></i> Galeri Animasi Geometri
+                        </span>
+                        <h2 class="text-2xl sm:text-4xl font-bold text-white leading-tight">
+                            Pilih Bangun Datar untuk Melihat Keajaiban Bentuknya!
+                        </h2>
+                        <p class="text-slate-300 text-sm sm:text-base">
+                            Klik salah satu kartu menu di bawah ini untuk menampilkan bangun datar dalam ukuran besar, lengkap dengan animasi bergerak, efek visual interaktif, dan penjelasan sifat-sifatnya.
+                        </p>
+                    </div>
+
+                    <!-- Kotak Kalimat Bijak -->
+                    <div class="w-full lg:w-96 bg-slate-900/80 border border-sky-500/30 rounded-2xl p-5 shadow-inner relative">
+                        <i class="fa-solid fa-quote-left text-sky-500/30 text-3xl absolute top-3 left-3"></i>
+                        <p id="dashboard-quote" class="text-sm italic text-slate-200 relative z-10 pl-4 leading-relaxed">
+                            "Geometri adalah pengetahuan tentang apa yang abadi; ia melatih pikiran untuk melihat keteraturan di balik keindahan bentuk."
+                        </p>
+                        <div class="mt-3 flex items-center justify-between pl-4">
+                            <span class="text-xs font-semibold text-sky-400">— Filosofi Geometri</span>
+                            <button onclick="nextDashboardQuote()" class="text-xs text-slate-400 hover:text-white flex items-center gap-1 transition" title="Ganti Kata Bijak">
+                                <i class="fa-solid fa-rotate"></i> Kata Bijak Lain
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid 8 Menu Bangun Datar -->
+            <div>
+                <div class="flex items-center justify-between mb-5">
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-100 flex items-center gap-2">
+                        <i class="fa-solid fa-compass-drafting text-sky-400"></i>
+                        <span>Daftar Menu Bangun Datar (8 Materi)</span>
+                    </h3>
+                    <span class="text-xs text-slate-400 hidden sm:inline">Klik kartu untuk membuka tampilan penuh</span>
+                </div>
+
+                <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <!-- Kartu menu akan di-render otomatis via JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= VIEW 2: STAGE / DETAIL BANGUN DATAR BESAR ================= -->
+        <section id="stage-view" class="hidden space-y-6 transition-all duration-300">
+            
+            <!-- Navigasi Cepat Antar Bangun Datar (Pill Bar) -->
+            <div class="glass-panel rounded-2xl p-3 flex items-center gap-2 overflow-x-auto no-scrollbar" id="quick-nav-bar">
+                <!-- Tombol pill navigasi cepat di-render via JS -->
+            </div>
+
+            <!-- Area Utama: Kanvas Animasi Besar + Panel Informasi -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                
+                <!-- Kolom Kiri (7 Kolom): Kanvas Animasi Interaktif Besar -->
+                <div class="lg:col-span-7 glass-panel rounded-3xl p-4 sm:p-6 flex flex-col justify-between relative overflow-hidden">
+                    
+                    <!-- Header Kanvas -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3 z-10">
+                        <div class="flex items-center gap-2">
+                            <span id="stage-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/30">
+                                Bangun Datar
+                            </span>
+                            <span class="text-xs text-slate-400 flex items-center gap-1">
+                                <i class="fa-solid fa-hand-pointer text-amber-400"></i> Klik / sentuh bangun untuk efek!
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="triggerSparkleBurst()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/30 text-xs font-semibold transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Efek Kilau
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Container Canvas Responsif -->
+                    <div id="canvas-container" class="relative w-full h-[340px] sm:h-[420px] rounded-2xl bg-slate-950/80 border border-white/10 overflow-hidden cursor-pointer shadow-inner">
+                        <canvas id="geometry-canvas" class="w-full h-full block"></canvas>
+                        
+                        <!-- Label Overlay Sudut / Sisi -->
+                        <div id="canvas-overlay-hint" class="absolute bottom-3 left-3 right-3 flex justify-between items-center pointer-events-none text-xs text-slate-400/80">
+                            <span id="overlay-formula" class="bg-slate-900/80 px-3 py-1 rounded-lg border border-white/10 font-mono text-sky-300">L = s × s</span>
+                            <span class="bg-slate-900/80 px-3 py-1 rounded-lg border border-white/10">Animasi Aktif</span>
+                        </div>
+                    </div>
+
+                    <!-- Kontrol Mode Animasi -->
+                    <div class="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                        <span class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-film text-sky-400"></i> Mode Gerak:
+                        </span>
+                        <div class="flex flex-wrap gap-2" id="anim-controls">
+                            <button onclick="setAnimMode('float')" data-mode="float" class="anim-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500 text-white shadow-md shadow-sky-500/30 transition">
+                                <i class="fa-solid fa-water mr-1"></i> Melayang & Bernapas
+                            </button>
+                            <button onclick="setAnimMode('rotate')" data-mode="rotate" class="anim-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-white/10 transition">
+                                <i class="fa-solid fa-rotate mr-1"></i> Berputar 360°
+                            </button>
+                            <button onclick="setAnimMode('morph')" data-mode="morph" class="anim-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-white/10 transition">
+                                <i class="fa-solid fa-wave-square mr-1"></i> Berdenyut Neon
+                            </button>
+                            <button onclick="setAnimMode('trace')" data-mode="trace" class="anim-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-white/10 transition">
+                                <i class="fa-solid fa-pen-nib mr-1"></i> Garis Sinar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan (5 Kolom): Penjelasan, Sifat, Rumus & Kalimat Bijak -->
+                <div class="lg:col-span-5 glass-panel rounded-3xl p-6 flex flex-col justify-between space-y-5">
+                    <div class="space-y-4">
+                        <!-- Judul Bangun -->
+                        <div class="flex items-center gap-4">
+                            <div id="stage-icon-box" class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl text-white shadow-lg">
+                                <i id="stage-icon" class="fa-solid fa-square"></i>
+                            </div>
+                            <div>
+                                <h2 id="stage-title" class="text-2xl sm:text-3xl font-bold text-white">Persegi</h2>
+                                <p id="stage-subtitle" class="text-xs sm:text-sm text-sky-300 font-medium">Bangun Segi Empat Beraturan</p>
+                            </div>
+                        </div>
+
+                        <!-- Deskripsi -->
+                        <p id="stage-desc" class="text-sm text-slate-300 leading-relaxed">
+                            Persegi adalah bangun datar dua dimensi yang dibentuk oleh empat buah rusuk yang sama panjang dan memiliki empat buah sudut siku-siku.
+                        </p>
+
+                        <!-- Ciri-ciri / Sifat Utama -->
+                        <div class="bg-slate-900/60 rounded-2xl p-4 border border-white/10 space-y-2.5">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-2">
+                                <i class="fa-solid fa-list-check"></i> Sifat-Sifat Utama:
+                            </h4>
+                            <ul id="stage-properties" class="space-y-2 text-xs sm:text-sm text-slate-200">
+                                <!-- List sifat diisi lewat JS -->
+                            </ul>
+                        </div>
+
+                        <!-- Kotak Rumus -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="bg-gradient-to-br from-slate-800/90 to-slate-900/90 p-3.5 rounded-2xl border border-white/10">
+                                <span class="text-[11px] text-slate-400 block mb-1">Rumus Luas</span>
+                                <span id="stage-area" class="font-mono text-sm sm:text-base font-bold text-emerald-400">L = s × s</span>
+                            </div>
+                            <div class="bg-gradient-to-br from-slate-800/90 to-slate-900/90 p-3.5 rounded-2xl border border-white/10">
+                                <span class="text-[11px] text-slate-400 block mb-1">Rumus Keliling</span>
+                                <span id="stage-perimeter" class="font-mono text-sm sm:text-base font-bold text-amber-400">K = 4 × s</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kalimat Bijak Khusus Bangun Datar -->
+                    <div class="p-4 rounded-2xl bg-gradient-to-r from-indigo-950/80 to-sky-950/80 border border-sky-400/25 relative">
+                        <div class="flex items-start gap-3">
+                            <i class="fa-solid fa-lightbulb text-amber-400 text-lg mt-0.5"></i>
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300 block mb-1">Pesan Bijak Geometri</span>
+                                <p id="stage-quote" class="text-xs sm:text-sm italic text-slate-200 leading-relaxed">
+                                    "Jadilah seperti persegi: kokoh dalam prinsip, adil di setiap sisi, dan tegak lurus dalam kejujuran."
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Navigasi Sebelumnya / Selanjutnya -->
+                    <div class="flex items-center justify-between gap-3 pt-2">
+                        <button onclick="navigateShape(-1)" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold border border-white/10 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-arrow-left"></i> Sebelumnya
+                        </button>
+                        <button onclick="navigateShape(1)" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-sky-500/25 transition flex items-center justify-center gap-2">
+                            Selanjutnya <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="relative z-10 border-t border-white/10 bg-slate-950/80 backdrop-blur-md py-5 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+            <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-300 font-medium">
+                <i class="fa-solid fa-shapes text-sky-400"></i>
+                <span>MPI Geometriq — Media Pembelajaran Interaktif Matematika</span>
+            </div>
+            <div class="text-xs sm:text-sm font-bold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-emerald-300 to-amber-300">
+                SDN Lembung Timur | Empat Sekawan | 2026
+            </div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC & ANIMATION ENGINE -->
+    <script>
+        // ==========================================
+        // 1. DATA MATERI 8 BANGUN DATAR
+        // ==========================================
+        const shapesData = [
+            {
+                id: 'persegi',
+                name: 'Persegi',
+                subtitle: 'Segi Empat Sama Sisi & Siku-Siku',
+                colorPrimary: '#38bdf8', // Sky 400
+                colorSecondary: '#0284c7', // Sky 600
+                glowColor: 'rgba(56, 189, 248, 0.6)',
+                gradientClass: 'from-sky-400 to-blue-600',
+                icon: 'fa-regular fa-square',
+                desc: 'Persegi adalah bangun datar dua dimensi yang dibentuk oleh empat buah rusuk yang sama panjang dan memiliki empat buah sudut yang kesemuanya adalah sudut siku-siku (90°).',
+                properties: [
+                    'Memiliki 4 sisi yang sama panjang (AB = BC = CD = DA).',
+                    'Memiliki 4 sudut siku-siku yang besarnya 90°.',
+                    'Memiliki 2 diagonal sama panjang yang berpotongan tegak lurus.',
+                    'Memiliki 4 simetri lipat dan 4 simetri putar.'
+                ],
+                areaFormula: 'L = s × s',
+                perimeterFormula: 'K = 4 × s',
+                quote: '"Jadilah seperti persegi: kokoh dalam pendirian, adil di setiap sisi, dan tegak lurus dalam kejujuran."'
+            },
+            {
+                id: 'persegi-panjang',
+                name: 'Persegi Panjang',
+                subtitle: 'Segi Empat dengan Sisi Berhadapan Sama',
+                colorPrimary: '#34d399', // Emerald 400
+                colorSecondary: '#059669', // Emerald 600
+                glowColor: 'rgba(52, 211, 153, 0.6)',
+                gradientClass: 'from-emerald-400 to-teal-600',
+                icon: 'fa-solid fa-rectangle-wide',
+                fallbackSvg: `<svg viewBox="0 0 24 24" class="w-6 h-6 fill-none stroke-current stroke-2"><rect x="2" y="6" width="20" height="12" rx="2"/></svg>`,
+                desc: 'Persegi panjang adalah bangun datar segi empat yang memiliki dua pasang sisi sejajar yang sama panjang serta empat buah sudut siku-siku.',
+                properties: [
+                    'Memiliki 2 pasang sisi berhadapan yang sejajar dan sama panjang (p dan l).',
+                    'Keempat sudutnya merupakan sudut siku-siku (90°).',
+                    'Memiliki 2 diagonal yang sama panjang dan saling membagi dua sama panjang.',
+                    'Memiliki 2 simetri lipat dan 2 simetri putar.'
+                ],
+                areaFormula: 'L = p × l',
+                perimeterFormula: 'K = 2 × (p + l)',
+                quote: '"Keseimbangan antara panjangnya usaha dan lebarnya kesabaran akan membentuk ruang kesuksesan yang luas."'
+            },
+            {
+                id: 'segitiga',
+                name: 'Segitiga',
+                subtitle: 'Bangun Tiga Sisi yang Kokoh',
+                colorPrimary: '#fbbf24', // Amber 400
+                colorSecondary: '#d97706', // Amber 600
+                glowColor: 'rgba(251, 191, 36, 0.6)',
+                gradientClass: 'from-amber-400 to-orange-600',
+                icon: 'fa-solid fa-play -rotate-90',
+                desc: 'Segitiga adalah bangun datar yang dibatasi oleh tiga buah sisi dan mempunyai tiga buah titik sudut. Jumlah ketiga sudut dalam segitiga selalu 180°.',
+                properties: [
+                    'Memiliki 3 buah sisi garis lurus dan 3 buah titik sudut.',
+                    'Jumlah besar ketiga sudutnya selalu tepat 180°.',
+                    'Struktur geometri paling kokoh dalam arsitektur dan jembatan.',
+                    'Dapat dibedakan berdasarkan sisi (sama sisi, sama kaki, sembarang) maupun sudut.'
+                ],
+                areaFormula: 'L = ½ × a × t',
+                perimeterFormula: 'K = s₁ + s₂ + s₃',
+                quote: '"Seperti puncak segitiga yang menjulang, cita-cita tinggi membutuhkan alas ilmu yang kuat dan kokoh."'
+            },
+            {
+                id: 'belah-ketupat',
+                name: 'Belah Ketupat',
+                subtitle: 'Segi Empat Sama Sisi dengan Sudut Berpasangan',
+                colorPrimary: '#c084fc', // Purple 400
+                colorSecondary: '#7e22ce', // Purple 700
+                glowColor: 'rgba(192, 132, 252, 0.6)',
+                gradientClass: 'from-purple-400 to-indigo-600',
+                icon: 'fa-solid fa-diamond',
+                desc: 'Belah ketupat adalah bangun datar segi empat yang keempat sisinya sama panjang, dengan sudut-sudut yang berhadapan sama besar namun tidak harus siku-siku.',
+                properties: [
+                    'Keempat sisinya memiliki panjang yang sama.',
+                    'Sudut-sudut yang berhadapan sama besar.',
+                    'Kedua diagonalnya saling berpotongan tegak lurus (90°).',
+                    'Memiliki 2 simetri lipat dan 2 simetri putar.'
+                ],
+                areaFormula: 'L = ½ × d₁ × d₂',
+                perimeterFormula: 'K = 4 × s',
+                quote: '"Keindahan belah ketupat lahir dari keselarasan dua diagonal yang saling menguatkan di titik tengah."'
+            },
+            {
+                id: 'layang-layang',
+                name: 'Layang-Layang',
+                subtitle: 'Segi Empat Dua Pasang Sisi Berdekatan Sama',
+                colorPrimary: '#f472b6', // Pink 400
+                colorSecondary: '#db2777', // Pink 600
+                glowColor: 'rgba(244, 114, 182, 0.6)',
+                gradientClass: 'from-pink-400 to-rose-600',
+                icon: 'fa-solid fa-kite',
+                fallbackSvg: `<svg viewBox="0 0 24 24" class="w-6 h-6 fill-none stroke-current stroke-2"><polygon points="12,2 20,9 12,22 4,9"/></svg>`,
+                desc: 'Layang-layang adalah bangun datar segi empat yang memiliki dua pasang sisi yang sama panjang dan saling membentuk sudut yang berbeda.',
+                properties: [
+                    'Memiliki 2 pasang sisi berdekatan yang sama panjang.',
+                    'Memiliki sepasang sudut berhadapan yang sama besar.',
+                    'Salah satu diagonalnya membagi diagonal lain menjadi dua sama panjang secara tegak lurus.',
+                    'Memiliki 1 simetri lipat.'
+                ],
+                areaFormula: 'L = ½ × d₁ × d₂',
+                perimeterFormula: 'K = 2 × (a + b)',
+                quote: '"Layang-layang terbang tinggi bukan karena tanpa hambatan, melainkan karena mampu menyeimbangkan terpaan angin."'
+            },
+            {
+                id: 'trapesium',
+                name: 'Trapesium',
+                subtitle: 'Segi Empat dengan Sepasang Sisi Sejajar',
+                colorPrimary: '#22d3ee', // Cyan 400
+                colorSecondary: '#0891b2', // Cyan 600
+                glowColor: 'rgba(34, 211, 238, 0.6)',
+                gradientClass: 'from-cyan-400 to-blue-600',
+                icon: 'fa-solid fa-trapezoid',
+                fallbackSvg: `<svg viewBox="0 0 24 24" class="w-6 h-6 fill-none stroke-current stroke-2"><polygon points="6,6 18,6 22,18 2,18"/></svg>`,
+                desc: 'Trapesium adalah bangun datar segi empat yang dibentuk oleh empat buah rusuk yang dua di antaranya saling sejajar namun tidak sama panjang.',
+                properties: [
+                    'Memiliki tepat sepasang sisi yang sejajar (sisi atas dan sisi alas).',
+                    'Jumlah dua sudut yang berdekatan di antara dua sisi sejajar adalah 180°.',
+                    'Jenisnya meliputi trapesium sama kaki, siku-siku, dan sembarang.',
+                    'Memiliki 4 titik sudut dan 2 garis diagonal.'
+                ],
+                areaFormula: 'L = ½ × (a + b) × t',
+                perimeterFormula: 'K = a + b + c + d',
+                quote: '"Perbedaan panjang di atas dan di bawah bukan penghalang untuk berjalan sejajar menuju tujuan yang sama."'
+            },
+            {
+                id: 'jajar-genjang',
+                name: 'Jajar Genjang',
+                subtitle: 'Segi Empat dengan Dua Pasang Sisi Sejajar',
+                colorPrimary: '#a3e635', // Lime 400
+                colorSecondary: '#65a30d', // Lime 600
+                glowColor: 'rgba(163, 230, 53, 0.6)',
+                gradientClass: 'from-lime-400 to-emerald-600',
+                icon: 'fa-solid fa-parallelogram',
+                fallbackSvg: `<svg viewBox="0 0 24 24" class="w-6 h-6 fill-none stroke-current stroke-2"><polygon points="7,6 21,6 17,18 3,18"/></svg>`,
+                desc: 'Jajar genjang adalah bangun datar dua dimensi yang dibentuk oleh dua pasang rusuk yang masing-masing sama panjang dan sejajar dengan pasangannya.',
+                properties: [
+                    'Memiliki 2 pasang sisi yang sejajar dan sama panjang.',
+                    'Sudut-sudut yang berhadapan sama besar.',
+                    'Jumlah dua sudut yang berdekatan adalah 180°.',
+                    'Kedua diagonalnya saling membagi dua sama panjang (tidak tegak lurus).'
+                ],
+                areaFormula: 'L = a × t',
+                perimeterFormula: 'K = 2 × (a + b)',
+                quote: '"Meski melangkah dengan sudut yang miring, jajar genjang tetap menjaga kesejajaran langkahnya."'
+            },
+            {
+                id: 'lingkaran',
+                name: 'Lingkaran',
+                subtitle: 'Kurva Tertutup Sempurna Tanpa Sudut',
+                colorPrimary: '#fb7185', // Rose 400
+                colorSecondary: '#e11d48', // Rose 600
+                glowColor: 'rgba(251, 113, 133, 0.6)',
+                gradientClass: 'from-rose-400 to-red-600',
+                icon: 'fa-regular fa-circle',
+                desc: 'Lingkaran adalah himpunan semua titik pada bidang datar yang berjarak sama (jari-jari) dari suatu titik tetap yang disebut titik pusat.',
+                properties: [
+                    'Hanya memiliki 1 sisi lengkung tertutup dan tidak memiliki titik sudut.',
+                    'Memiliki titik pusat, jari-jari (r), dan diameter (d = 2 × r).',
+                    'Memiliki simetri lipat dan simetri putar yang tak terhingga.',
+                    'Menggunakan konstanta π (pi ≈ 3,14 atau 22/7) dalam perhitungannya.'
+                ],
+                areaFormula: 'L = π × r²',
+                perimeterFormula: 'K = 2 × π × r',
+                quote: '"Lingkaran mengajarkan kita bahwa setiap akhir adalah awal yang baru, berputar harmonis mengelilingi pusat kebaikan."'
+            }
+        ];
+
+        const dashboardQuotes = [
+            '"Geometri adalah pengetahuan tentang apa yang abadi; ia melatih pikiran untuk melihat keteraturan di balik keindahan bentuk."',
+            '"Matematika bukan sekadar angka dan rumus, melainkan cara alam semesta melukis simetri dan keindahan."',
+            '"Setiap bangun datar memiliki sifat uniknya sendiri, sama seperti setiap siswa memiliki bakat istimewa untuk bersinar."',
+            '"Belajar geometri melatih mata untuk melihat struktur, dan melatih logika untuk memecahkan masalah kehidupan."'
+        ];
+
+        // ==========================================
+        // 2. STATE APLIKASI & AUDIO ENGINE (TONE.JS)
+        // ==========================================
+        let currentShapeIndex = 0;
+        let currentAnimMode = 'float'; // 'float', 'rotate', 'morph', 'trace'
+        let soundEnabled = true;
+        let audioInitialized = false;
+        let synth, polySynth;
+        let quoteIdx = 0;
+
+        // State animasi kanvas
+        let animTime = 0;
+        let clickPulse = 0;
+        let particles = [];
+        let mousePos = { x: -1000, y: -1000 };
+
+        // Inisialisasi Audio Sintetis dengan Tone.js
+        async function initAudio() {
+            if (audioInitialized) return;
+            try {
+                await Tone.start();
+                synth = new Tone.Synth({
+                    oscillator: { type: 'triangle' },
+                    envelope: { attack: 0.02, decay: 0.15, sustain: 0.1, release: 0.4 }
+                }).toDestination();
+                synth.volume.value = -8;
+
+                polySynth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.03, decay: 0.2, sustain: 0.1, release: 0.6 }
+                }).toDestination();
+                polySynth.volume.value = -10;
+
+                audioInitialized = true;
+            } catch (e) {
+                console.warn('Audio init menunggu interaksi pengguna:', e);
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            initAudio().then(() => {
+                if (!synth || !polySynth) return;
+                const now = Tone.now();
+                if (type === 'hover') {
+                    synth.triggerAttackRelease('C6', '32n', now);
+                } else if (type === 'select') {
+                    polySynth.triggerAttackRelease(['C5', 'E5', 'G5'], '16n', now);
+                } else if (type === 'clickShape') {
+                    polySynth.triggerAttackRelease(['E5', 'G5', 'B5', 'D6'], '8n', now);
+                } else if (type === 'mode') {
+                    synth.triggerAttackRelease('A5', '16n', now);
+                } else if (type === 'home') {
+                    polySynth.triggerAttackRelease(['G4', 'C5'], '16n', now);
+                }
+            });
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('btn-sound');
+            const icon = document.getElementById('sound-icon');
+            const text = document.getElementById('sound-text');
+
+            if (soundEnabled) {
+                btn.className = "px-4 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 font-semibold text-sm transition flex items-center gap-2 shadow-lg shadow-emerald-900/20";
+                icon.className = "fa-solid fa-volume-high";
+                text.textContent = "Suara: ON";
+                playSound('select');
+            } else {
+                btn.className = "px-4 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-400/40 font-semibold text-sm transition flex items-center gap-2";
+                icon.className = "fa-solid fa-volume-xmark";
+                text.textContent = "Suara: OFF";
+            }
+        }
+
+        // ==========================================
+        // 3. RENDER MENU DASHBOARD & NAVIGASI
+        // ==========================================
+        function getShapeIconHTML(shape, extraClass = "") {
+            if (shape.fallbackSvg) {
+                return shape.fallbackSvg;
+            }
+            return `<i class="${shape.icon} ${extraClass}"></i>`;
+        }
+
+        function renderDashboardMenu() {
+            const grid = document.getElementById('menu-grid');
+            grid.innerHTML = '';
+
+            shapesData.forEach((shape, index) => {
+                const card = document.createElement('div');
+                card.className = 'glass-card rounded-3xl p-5 cursor-pointer flex flex-col justify-between group relative overflow-hidden';
+                card.onclick = () => openShapeStage(index);
+                card.onmouseenter = () => playSound('hover');
+
+                card.innerHTML = `
+                    <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full opacity-20 group-hover:opacity-40 transition-opacity blur-xl" style="background: ${shape.colorPrimary}"></div>
+                    
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${shape.gradientClass} flex items-center justify-center text-white text-2xl shadow-lg group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300">
+                                ${getShapeIconHTML(shape)}
+                            </div>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-white/5 text-slate-300 border border-white/10">
+                                #0${index + 1}
+                            </span>
+                        </div>
+                        
+                        <h4 class="text-xl font-bold text-white group-hover:text-sky-300 transition-colors mb-1">
+                            ${shape.name}
+                        </h4>
+                        <p class="text-xs text-slate-400 line-clamp-2 mb-4">
+                            ${shape.subtitle}
+                        </p>
+                    </div>
+
+                    <div class="pt-3 border-t border-white/10 flex items-center justify-between text-xs font-semibold">
+                        <span class="font-mono text-slate-300">${shape.areaFormula}</span>
+                        <span class="text-sky-400 group-hover:translate-x-1 transition-transform flex items-center gap-1">
+                            Buka Animasi <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                        </span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function renderQuickNav() {
+            const navBar = document.getElementById('quick-nav-bar');
+            navBar.innerHTML = '';
+
+            shapesData.forEach((shape, idx) => {
+                const isActive = idx === currentShapeIndex;
+                const btn = document.createElement('button');
+                btn.className = isActive
+                    ? `px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r ${shape.gradientClass} shadow-md whitespace-nowrap flex items-center gap-2 transition`
+                    : `px-3.5 py-2 rounded-xl text-xs font-medium text-slate-300 bg-slate-800/70 hover:bg-slate-700 border border-white/5 whitespace-nowrap flex items-center gap-2 transition`;
+                
+                btn.innerHTML = `<span>${shape.name}</span>`;
+                btn.onclick = () => openShapeStage(idx);
+                navBar.appendChild(btn);
+            });
+        }
+
+        function nextDashboardQuote() {
+            playSound('mode');
+            quoteIdx = (quoteIdx + 1) % dashboardQuotes.length;
+            const el = document.getElementById('dashboard-quote');
+            el.style.opacity = 0;
+            setTimeout(() => {
+                el.textContent = dashboardQuotes[quoteIdx];
+                el.style.opacity = 1;
+            }, 150);
+        }
+
+        // ==========================================
+        // 4. NAVIGASI ANTAR TAMPILAN (DASHBOARD <-> STAGE)
+        // ==========================================
+        function showDashboard() {
+            playSound('home');
+            document.getElementById('dashboard-view').classList.remove('hidden');
+            document.getElementById('stage-view').classList.add('hidden');
+            document.getElementById('btn-home').classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openShapeStage(index) {
+            currentShapeIndex = index;
+            playSound('select');
+
+            const shape = shapesData[index];
+            document.getElementById('dashboard-view').classList.add('hidden');
+            document.getElementById('stage-view').classList.remove('hidden');
+            document.getElementById('btn-home').classList.remove('hidden');
+
+            // Update Informasi Panel
+            document.getElementById('stage-title').textContent = shape.name;
+            document.getElementById('stage-subtitle').textContent = shape.subtitle;
+            document.getElementById('stage-desc').textContent = shape.desc;
+            document.getElementById('stage-area').textContent = shape.areaFormula;
+            document.getElementById('stage-perimeter').textContent = shape.perimeterFormula;
+            document.getElementById('stage-quote').textContent = shape.quote;
+            document.getElementById('overlay-formula').textContent = `${shape.areaFormula}  |  ${shape.perimeterFormula}`;
+
+            const iconBox = document.getElementById('stage-icon-box');
+            iconBox.className = `w-14 h-14 rounded-2xl bg-gradient-to-br ${shape.gradientClass} flex items-center justify-center text-2xl text-white shadow-lg`;
+            iconBox.innerHTML = getShapeIconHTML(shape);
+
+            const propList = document.getElementById('stage-properties');
+            propList.innerHTML = shape.properties.map(prop => `
+                <li class="flex items-start gap-2">
+                    <i class="fa-solid fa-circle-check text-emerald-400 mt-1 text-xs"></i>
+                    <span>${prop}</span>
+                </li>
+            `).join('');
+
+            renderQuickNav();
+            resizeCanvas();
+            triggerSparkleBurst();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function navigateShape(dir) {
+            const nextIdx = (currentShapeIndex + dir + shapesData.length) % shapesData.length;
+            openShapeStage(nextIdx);
+        }
+
+        function setAnimMode(mode) {
+            currentAnimMode = mode;
+            playSound('mode');
+
+            document.querySelectorAll('.anim-btn').forEach(btn => {
+                if (btn.dataset.mode === mode) {
+                    btn.className = 'anim-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500 text-white shadow-md shadow-sky-500/30 transition';
+                } else {
+                    btn.className = 'anim-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-white/10 transition';
+                }
+            });
+        }
+
+        // ==========================================
+        // 5. HTML5 CANVAS ENGINE & EFEK ANIMASI BANGUN DATAR
+        // ==========================================
+        const canvas = document.getElementById('geometry-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            const container = document.getElementById('canvas-container');
+            if (!container) return;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = container.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        // Partikel kilau interaktif
+        function createParticles(x, y, color, count = 24) {
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+                const speed = 1.5 + Math.random() * 4.5;
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    size: 2 + Math.random() * 4,
+                    alpha: 1,
+                    color: color,
+                    decay: 0.015 + Math.random() * 0.02
+                });
+            }
+        }
+
+        function triggerSparkleBurst() {
+            const container = document.getElementById('canvas-container');
+            if (!container) return;
+            const rect = container.getBoundingClientRect();
+            const shape = shapesData[currentShapeIndex];
+            clickPulse = 1.0;
+            playSound('clickShape');
+            createParticles(rect.width / 2, rect.height / 2, shape.colorPrimary, 36);
+        }
+
+        // Interaksi klik & sentuh pada kanvas
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const shape = shapesData[currentShapeIndex];
+            clickPulse = 1.0;
+            playSound('clickShape');
+            createParticles(x, y, shape.colorPrimary, 28);
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            mousePos.x = e.clientX - rect.left;
+            mousePos.y = e.clientY - rect.top;
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+            mousePos.x = -1000;
+            mousePos.y = -1000;
+        });
+
+        // Gambar Grid Matematika Halus di Latar Belakang Kanvas
+        function drawMathGrid(w, h) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.07)';
+            ctx.lineWidth = 1;
+            const step = 30;
+
+            for (let x = (w / 2) % step; x < w; x += step) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, h);
+                ctx.stroke();
+            }
+            for (let y = (h / 2) % step; y < h; y += step) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(w, y);
+                ctx.stroke();
+            }
+
+            // Garis sumbu pusat samar
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.15)';
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(w / 2, 0);
+            ctx.lineTo(w / 2, h);
+            ctx.moveTo(0, h / 2);
+            ctx.lineTo(w, h / 2);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // Mendapatkan koordinat titik sudut tiap bangun datar dalam ukuran BESAR
+        function getShapeVertices(shapeId, r, t) {
+            const morphOffset = currentAnimMode === 'morph' ? Math.sin(t * 4) * 10 : 0;
+
+            switch (shapeId) {
+                case 'persegi': {
+                    const s = r * 0.85 + morphOffset * 0.5;
+                    return [
+                        { x: -s, y: -s, label: 'A' },
+                        { x: s, y: -s, label: 'B' },
+                        { x: s, y: s, label: 'C' },
+                        { x: -s, y: s, label: 'D' }
+                    ];
+                }
+                case 'persegi-panjang': {
+                    const rx = r * 1.25 + morphOffset * 0.6;
+                    const ry = r * 0.72 - morphOffset * 0.3;
+                    return [
+                        { x: -rx, y: -ry, label: 'P' },
+                        { x: rx, y: -ry, label: 'Q' },
+                        { x: rx, y: ry, label: 'R' },
+                        { x: -rx, y: ry, label: 'S' }
+                    ];
+                }
+                case 'segitiga': {
+                    const h = r * 1.05 + morphOffset * 0.5;
+                    return [
+                        { x: 0, y: -h, label: 'A' },
+                        { x: h * 0.95, y: h * 0.75, label: 'B' },
+                        { x: -h * 0.95, y: h * 0.75, label: 'C' }
+                    ];
+                }
+                case 'belah-ketupat': {
+                    const dx = r * 0.85 - morphOffset * 0.4;
+                    const dy = r * 1.15 + morphOffset * 0.5;
+                    return [
+                        { x: 0, y: -dy, label: 'A' },
+                        { x: dx, y: 0, label: 'B' },
+                        { x: 0, y: dy, label: 'C' },
+                        { x: -dx, y: 0, label: 'D' }
+                    ];
+                }
+                case 'layang-layang': {
+                    const topY = -r * 1.15;
+                    const midY = -r * 0.25 + morphOffset * 0.4;
+                    const botY = r * 1.25;
+                    const sideX = r * 0.85;
+                    return [
+                        { x: 0, y: topY, label: 'A' },
+                        { x: sideX, y: midY, label: 'B' },
+                        { x: 0, y: botY, label: 'C' },
+                        { x: -sideX, y: midY, label: 'D' }
+                    ];
+                }
+                case 'trapesium': {
+                    const topW = r * 0.65 + morphOffset * 0.4;
+                    const botW = r * 1.25;
+                    const h = r * 0.75;
+                    return [
+                        { x: -topW, y: -h, label: 'A' },
+                        { x: topW, y: -h, label: 'B' },
+                        { x: botW, y: h, label: 'C' },
+                        { x: -botW, y: h, label: 'D' }
+                    ];
+                }
+                case 'jajar-genjang': {
+                    const w = r * 0.95;
+                    const h = r * 0.7;
+                    const skew = r * 0.4 + morphOffset * 0.6;
+                    return [
+                        { x: -w + skew, y: -h, label: 'A' },
+                        { x: w + skew, y: -h, label: 'B' },
+                        { x: w - skew, y: h, label: 'C' },
+                        { x: -w - skew, y: h, label: 'D' }
+                    ];
+                }
+                default:
+                    return [];
+            }
+        }
+
+        // Loop Animasi Utama
+        function animateCanvas() {
+            requestAnimationFrame(animateCanvas);
+
+            const stageView = document.getElementById('stage-view');
+            if (stageView.classList.contains('hidden')) return;
+
+            const container = document.getElementById('canvas-container');
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+
+            ctx.clearRect(0, 0, w, h);
+            drawMathGrid(w, h);
+
+            animTime += 0.025;
+            if (clickPulse > 0) {
+                clickPulse = Math.max(0, clickPulse - 0.04);
+            }
+
+            const shape = shapesData[currentShapeIndex];
+            const cx = w / 2;
+            const cy = h / 2;
+            const baseRadius = Math.min(w, h) * 0.31; // Ukuran besar & proporsional
+
+            // Transformasi berdasarkan Mode Gerak
+            let offsetY = 0;
+            let rotation = 0;
+            let scale = 1 + clickPulse * 0.14;
+
+            if (currentAnimMode === 'float') {
+                offsetY = Math.sin(animTime * 1.8) * 12;
+                rotation = Math.sin(animTime * 0.9) * 0.06;
+                scale += Math.sin(animTime * 2.2) * 0.03;
+            } else if (currentAnimMode === 'rotate') {
+                rotation = animTime * 0.85;
+            } else if (currentAnimMode === 'morph') {
+                scale += Math.sin(animTime * 4) * 0.05;
+            } else if (currentAnimMode === 'trace') {
+                offsetY = Math.sin(animTime * 1.5) * 6;
+            }
+
+            ctx.save();
+            ctx.translate(cx, cy + offsetY);
+            ctx.rotate(rotation);
+            ctx.scale(scale, scale);
+
+            // Efek Cahaya Neon (Glow)
+            ctx.shadowColor = shape.colorPrimary;
+            ctx.shadowBlur = 28 + Math.sin(animTime * 3) * 10 + clickPulse * 25;
+
+            // Gradien Pengisi Bangun Datar
+            const grad = ctx.createLinearGradient(-baseRadius, -baseRadius, baseRadius, baseRadius);
+            grad.addColorStop(0, shape.colorPrimary + '55'); // Transparan bercahaya
+            grad.addColorStop(1, shape.colorSecondary + '99');
+
+            ctx.fillStyle = grad;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 4;
+            ctx.lineJoin = 'round';
+
+            if (shape.id === 'lingkaran') {
+                const rad = baseRadius * 0.95;
+                
+                // Gambar Lingkaran Utama
+                ctx.beginPath();
+                ctx.arc(0, 0, rad, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Garis Jari-jari & Diameter Animasi
+                ctx.shadowBlur = 0;
+                ctx.save();
+                ctx.rotate(animTime * 0.7);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+                ctx.lineWidth = 2.5;
+                ctx.setLineDash([6, 6]);
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(rad, 0);
+                ctx.stroke();
+
+                // Label 'r' (Jari-jari)
+                ctx.fillStyle = '#fde047';
+                ctx.font = 'bold 14px Plus Jakarta Sans';
+                ctx.fillText('r', rad * 0.48, -8);
+                ctx.restore();
+
+                // Titik Pusat O
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(0, 0, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#bae6fd';
+                ctx.font = 'bold 13px Plus Jakarta Sans';
+                ctx.fillText('O (Pusat)', -26, 22);
+
+                // Efek Sinar Berputar di Keliling Lingkaran
+                if (currentAnimMode === 'trace' || currentAnimMode === 'morph') {
+                    const orbAngle = animTime * 2.5;
+                    const ox = Math.cos(orbAngle) * rad;
+                    const oy = Math.sin(orbAngle) * rad;
+                    ctx.fillStyle = '#fef08a';
+                    ctx.shadowColor = '#fef08a';
+                    ctx.shadowBlur = 15;
+                    ctx.beginPath();
+                    ctx.arc(ox, oy, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+            } else {
+                // Gambar Bangun Poligon (Persegi, Segitiga, dll)
+                const vertices = getShapeVertices(shape.id, baseRadius, animTime);
+
+                ctx.beginPath();
+                vertices.forEach((v, i) => {
+                    if (i === 0) ctx.moveTo(v.x, v.y);
+                    else ctx.lineTo(v.x, v.y);
+                });
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Gambar Garis Diagonal / Tinggi (Bantuan Visual Geometri)
+                ctx.save();
+                ctx.shadowBlur = 0;
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+                ctx.lineWidth = 1.8;
+                ctx.setLineDash([5, 5]);
+
+                if (vertices.length === 4) {
+                    // Diagonal 1 & 2
+                    ctx.beginPath();
+                    ctx.moveTo(vertices[0].x, vertices[0].y);
+                    ctx.lineTo(vertices[2].x, vertices[2].y);
+                    ctx.moveTo(vertices[1].x, vertices[1].y);
+                    ctx.lineTo(vertices[3].x, vertices[3].y);
+                    ctx.stroke();
+                } else if (shape.id === 'segitiga') {
+                    // Garis tinggi segitiga
+                    ctx.beginPath();
+                    ctx.moveTo(vertices[0].x, vertices[0].y);
+                    ctx.lineTo(0, vertices[1].y);
+                    ctx.stroke();
+                }
+                ctx.restore();
+
+                // Titik Sudut & Huruf Label (A, B, C, D)
+                ctx.shadowBlur = 10;
+                vertices.forEach((v) => {
+                    // Lingkaran titik sudut
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(v.x, v.y, 5.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Label huruf di luar titik sudut
+                    const dist = Math.hypot(v.x, v.y) || 1;
+                    const lx = v.x + (v.x / dist) * 20;
+                    const ly = v.y + (v.y / dist) * 20;
+
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.font = 'bold 14px Fredoka, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(v.label, lx, ly);
+                });
+
+                // Efek Garis Sinar Mengelilingi Sisi (Mode Trace)
+                if (currentAnimMode === 'trace') {
+                    const totalEdges = vertices.length;
+                    const progress = (animTime * 1.2) % totalEdges;
+                    const edgeIdx = Math.floor(progress);
+                    const edgeT = progress - edgeIdx;
+
+                    const p1 = vertices[edgeIdx];
+                    const p2 = vertices[(edgeIdx + 1) % totalEdges];
+
+                    const sx = p1.x + (p2.x - p1.x) * edgeT;
+                    const sy = p1.y + (p2.y - p1.y) * edgeT;
+
+                    ctx.fillStyle = '#fde047';
+                    ctx.shadowColor = '#fde047';
+                    ctx.shadowBlur = 18;
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, 7.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            ctx.restore();
+
+            // Render & Update Partikel Kilau
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= p.decay;
+
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+                ctx.shadowColor = p.color;
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        // ==========================================
+        // 6. INISIALISASI SAAT HALAMAN DIMUAT
+        // ==========================================
+        window.onload = function () {
+            renderDashboardMenu();
+            resizeCanvas();
+            animateCanvas();
+        };
+    </script>
+</body>
+</html>
